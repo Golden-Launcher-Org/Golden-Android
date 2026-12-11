@@ -2,27 +2,27 @@
 <resources>
 
     <!-- Control buttons -->
-    <color name="control_button_color">#66F2C66D</color>
-    <color name="control_button_pressed_color">#99C6A65D</color>
+    <color name="control_button_color">#66D8B66A</color>
+    <color name="control_button_pressed_color">#99B28E4E</color>
 
     <!-- Main button and copper-era compatibility colors -->
-    <color name="minebutton_color">#F2C66D</color>
+    <color name="minebutton_color">#D8B66A</color>
     <color name="cu_bg_app">#101216</color>
     <color name="cu_bg_status_bar">#101216</color>
     <color name="cu_bg_bottom_bar">#1B1D21</color>
     <color name="cu_divider">#30343B</color>
 
     <!-- Main Golden theme -->
-    <color name="background_app">#101216</color>
-    <color name="background_overlay">#15191F</color>
-    <color name="background_surface">#15191F</color>
-    <color name="divider">#30343B</color>
+    <color name="background_app">#111317</color>
+    <color name="background_overlay">#171A1F</color>
+    <color name="background_surface">#1C2026</color>
+    <color name="divider">#30353B</color>
     <color name="background_status_bar">#101216</color>
-    <color name="background_bottom_bar">#1B1D21</color>
+    <color name="background_bottom_bar">#191C21</color>
 
     <!-- Text -->
-    <color name="primary_text">#F5F5F5</color>
-    <color name="secondary_text">#89919D</color>
+    <color name="primary_text">#F3F1EA</color>
+    <color name="secondary_text">#A0A3AA</color>
 
     <!-- Midnight Blue preset -->
     <color name="mb_bg_app">#0D1B2A</color>
