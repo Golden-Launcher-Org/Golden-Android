@@ -107,6 +107,7 @@ Golden is licensed under [GNU LGPLv3](https://github.com/Golden-Launcher-Org/Gol
 ## Credits & Dependencies
 
 **Upstream Projects:**
+* [Copper-AAMC (original Copper Android repository)](https://github.com/CopperLauncher/Copper-AAMC)
 * [Copper Launcher](https://github.com/CopperLauncher/Copper-Android): [LGPL-3.0 license](https://github.com/CopperLauncher/Copper-Android/blob/v3_openjdk/LICENSE)
 * [Amethyst Launcher](https://github.com/AngelAuraMC/Amethyst-Android/): [LGPL-3.0 license](https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/LICENSE)
 * [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher): [GLGPL](https://github.com/PojavLauncherTeam/PojavLauncher/blob/v3_openjdk/LICENSE)
