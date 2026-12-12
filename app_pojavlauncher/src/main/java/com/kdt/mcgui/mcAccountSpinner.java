@@ -434,19 +434,6 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             super(context, resource, objects);
         }
 
-        @NonNull
-        @Override
-        public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-            View view = super.getView(position, convertView, parent);
-            if (position > 0) {
-                String accountKey = super.getItem(position);
-                MinecraftAccount account = MinecraftAccount.load(accountKey);
-                ExtendedTextView textView = view.findViewById(R.id.account_item);
-                textView.setText(account == null ? accountKey : account.username);
-            }
-            return view;
-        }
-
         @Override
         public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
             if(convertView == null){
