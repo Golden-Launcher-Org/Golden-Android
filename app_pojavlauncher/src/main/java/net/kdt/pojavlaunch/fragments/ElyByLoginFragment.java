@@ -29,6 +29,7 @@ public class ElyByLoginFragment extends Fragment {
     public static final String TAG = "ELYBY_LOGIN_FRAGMENT";
     private static final String SAVED_STATE = "elyby_oauth_state";
     private static final String SAVED_VERIFIER = "elyby_oauth_verifier";
+    private static final String SAVED_CALLBACK_HANDLED = "elyby_oauth_callback_handled";
 
     private WebView mWebView;
     private String mState;
@@ -47,6 +48,7 @@ public class ElyByLoginFragment extends Fragment {
         } else {
             mState = savedInstanceState.getString(SAVED_STATE);
             mVerifier = savedInstanceState.getString(SAVED_VERIFIER);
+            mCallbackHandled = savedInstanceState.getBoolean(SAVED_CALLBACK_HANDLED);
             if (mWebView.restoreState(savedInstanceState) == null) startNewSession();
         }
         return mWebView;
@@ -61,6 +63,7 @@ public class ElyByLoginFragment extends Fragment {
     }
 
     private void startNewSession() {
+        mCallbackHandled = false;
         mState = ElyByOAuthUtils.createState();
         mVerifier = ElyByOAuthUtils.createVerifier();
         Uri authorizationUri = Uri.parse("https://account.ely.by/oauth2/v1").buildUpon()
@@ -85,6 +88,7 @@ public class ElyByLoginFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putString(SAVED_STATE, mState);
         outState.putString(SAVED_VERIFIER, mVerifier);
+        outState.putBoolean(SAVED_CALLBACK_HANDLED, mCallbackHandled);
         mWebView.setWebViewClient(new WebViewClient());
         mBlankClient = true;
         super.onSaveInstanceState(outState);
