@@ -477,18 +477,22 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             }
 
             ExtendedTextView textview = convertView.findViewById(R.id.account_item);
+            View accountTypeIndicator = convertView.findViewById(R.id.account_type_indicator);
             ImageView deleteButton = convertView.findViewById(R.id.delete_account_button);
 
             // Handle the "Add account section"
             if(position == 0) {
                 textview.setText(super.getItem(position));
                 textview.setCompoundDrawables(ResourcesCompat.getDrawable(parent.getResources(), R.drawable.ic_add, null), null, null, null);
+                accountTypeIndicator.setVisibility(View.GONE);
                 deleteButton.setVisibility(View.GONE);
             }
             else {
                 String accountKey = super.getItem(position);
                 MinecraftAccount account = MinecraftAccount.load(accountKey);
                 textview.setText(account == null ? accountKey : account.username);
+                accountTypeIndicator.setVisibility(
+                        account != null && account.isElyBy() ? View.VISIBLE : View.GONE);
                 Drawable accountHead = mImageCache.get(accountKey);
                 if (accountHead == null){
                     accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(accountKey));

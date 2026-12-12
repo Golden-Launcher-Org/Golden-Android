@@ -24,6 +24,19 @@
 
         tools:ignore="RtlSymmetry" />
 
+    <TextView
+        android:id="@+id/account_type_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:minWidth="@dimen/_28sdp"
+        android:paddingHorizontal="@dimen/_6sdp"
+        android:text="@string/elyby_account_badge"
+        android:textColor="?attr/copperAccent"
+        android:textStyle="bold"
+        android:contentDescription="@string/elyby_account_indicator"
+        android:visibility="gone" />
+
     <!-- Fun fact, if I put an Image button, the spinner fails to put an onclick listener on the extended view -->
     <ImageView
         android:id="@+id/delete_account_button"

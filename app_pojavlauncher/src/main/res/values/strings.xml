@@ -339,6 +339,8 @@
     <string name="main_login_done">Login done</string>
     <string name="main_add_account">Add account</string>
     <string name="elyby_account">Ely.by account</string>
+    <string name="elyby_account_badge" translatable="false">E</string>
+    <string name="elyby_account_indicator">Ely.by account</string>
     <string name="elyby_client_id_missing_title">Ely.by login is not configured</string>
     <string name="elyby_client_id_missing_message">Build Golden Launcher with your Ely.by desktop application client ID to enable sign-in.</string>
     <string name="elyby_oauth_error">Ely.by sign-in failed: %1$s</string>
