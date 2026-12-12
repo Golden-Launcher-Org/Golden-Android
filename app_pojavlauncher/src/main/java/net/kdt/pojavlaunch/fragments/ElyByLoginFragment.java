@@ -21,6 +21,7 @@ import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.authenticator.elyby.ElyByBackgroundLogin;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByDiagnostics;
 import net.kdt.pojavlaunch.authenticator.elyby.ElyByOAuthUtils;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
@@ -49,6 +50,7 @@ public class ElyByLoginFragment extends Fragment {
             mState = savedInstanceState.getString(SAVED_STATE);
             mVerifier = savedInstanceState.getString(SAVED_VERIFIER);
             mCallbackHandled = savedInstanceState.getBoolean(SAVED_CALLBACK_HANDLED);
+            ElyByDiagnostics.ensureAttempt("authorization_code_restored");
             if (mWebView.restoreState(savedInstanceState) == null) startNewSession();
         }
         return mWebView;
@@ -64,6 +66,7 @@ public class ElyByLoginFragment extends Fragment {
 
     private void startNewSession() {
         mCallbackHandled = false;
+        ElyByDiagnostics.beginAttempt("authorization_code");
         mState = ElyByOAuthUtils.createState();
         mVerifier = ElyByOAuthUtils.createVerifier();
         Uri authorizationUri = Uri.parse("https://account.ely.by/oauth2/v1").buildUpon()
@@ -75,6 +78,8 @@ public class ElyByLoginFragment extends Fragment {
                 .appendQueryParameter("code_challenge", ElyByOAuthUtils.createChallenge(mVerifier))
                 .appendQueryParameter("code_challenge_method", "S256")
                 .build();
+        ElyByDiagnostics.record("authorization_request",
+                "started; response_type=code; pkce_method=S256; redirect_uri_configured=true");
         mWebView.loadUrl(authorizationUri.toString());
     }
 
@@ -111,12 +116,18 @@ public class ElyByLoginFragment extends Fragment {
                 || !"/callback".equals(uri.getPath())) {
             return false;
         }
-        if (mCallbackHandled) return true;
+        if (mCallbackHandled) {
+            ElyByDiagnostics.record("callback", "duplicate callback ignored");
+            return true;
+        }
         mCallbackHandled = true;
 
         String returnedState = uri.getQueryParameter("state");
-        if (TextUtils.isEmpty(mState) || TextUtils.isEmpty(returnedState)
-                || !TextUtils.equals(mState, returnedState)) {
+        boolean stateMatches = !TextUtils.isEmpty(mState) && !TextUtils.isEmpty(returnedState)
+                && TextUtils.equals(mState, returnedState);
+        ElyByDiagnostics.record("callback", "received; state_matches=" + stateMatches);
+        if (!stateMatches) {
+            ElyByDiagnostics.record("callback_rejected", "reason=state_mismatch");
             Toast.makeText(requireContext(),
                     getString(R.string.elyby_oauth_error, "invalid authorization response"),
                     Toast.LENGTH_LONG).show();
@@ -126,6 +137,8 @@ public class ElyByLoginFragment extends Fragment {
 
         String error = uri.getQueryParameter("error");
         if (!TextUtils.isEmpty(error)) {
+            String safeError = error.matches("[A-Za-z0-9._-]{1,80}") ? error : "unrecognized";
+            ElyByDiagnostics.record("callback_rejected", "reason=oauth_error; type=" + safeError);
             String description = uri.getQueryParameter("error_description");
             Toast.makeText(requireContext(), getString(R.string.elyby_oauth_error,
                     TextUtils.isEmpty(description) ? error : description), Toast.LENGTH_LONG).show();
@@ -135,6 +148,7 @@ public class ElyByLoginFragment extends Fragment {
 
         String code = uri.getQueryParameter("code");
         if (TextUtils.isEmpty(code)) {
+            ElyByDiagnostics.record("callback_rejected", "reason=authorization_code_missing");
             Toast.makeText(requireContext(),
                     getString(R.string.elyby_oauth_error, "invalid authorization response"),
                     Toast.LENGTH_LONG).show();
@@ -142,6 +156,7 @@ public class ElyByLoginFragment extends Fragment {
             return true;
         }
 
+        ElyByDiagnostics.record("callback_dispatched", "authorization_code_present=true");
         ExtraCore.setValue(ExtraConstants.ELYBY_LOGIN_TODO, new String[] {code, mVerifier});
         returnToLauncher();
         return true;
@@ -171,7 +186,12 @@ public class ElyByLoginFragment extends Fragment {
         }
 
         @Override
-        public void onPageStarted(WebView view, String url, Bitmap favicon) {}
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            Uri page = Uri.parse(url);
+            if ("account.ely.by".equals(page.getHost())) {
+                ElyByDiagnostics.record("webview_navigation", page.getPath());
+            }
+        }
 
         @Override
         public void onPageFinished(WebView view, String url) {}

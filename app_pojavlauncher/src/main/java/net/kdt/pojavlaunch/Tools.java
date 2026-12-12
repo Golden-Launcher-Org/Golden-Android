@@ -60,6 +60,7 @@ import com.google.gson.GsonBuilder;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutorTask;
 import net.kdt.pojavlaunch.lifecycle.LifecycleAwareAlertDialog;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByDiagnostics;
 import net.kdt.pojavlaunch.memory.MemoryHoleFinder;
 import net.kdt.pojavlaunch.memory.SelfMapsParser;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
@@ -1673,8 +1674,21 @@ public final class Tools {
             dialog.dismiss();
             shareLogFile(context);
         });
+        dialogView.findViewById(R.id.share_elyby_diagnostics_button).setOnClickListener(v -> {
+            dialog.dismiss();
+            shareElyByDiagnostics(context);
+        });
 
         dialog.show();
+    }
+
+    public static void shareElyByDiagnostics(Context context) {
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_TEXT, ElyByDiagnostics.getReport());
+        Intent chooserIntent = Intent.createChooser(shareIntent, context.getString(R.string.elyby_share_diagnostics));
+        chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(chooserIntent);
     }
 
     /** Triggers the share intent chooser, with the latestlog file attached to it */

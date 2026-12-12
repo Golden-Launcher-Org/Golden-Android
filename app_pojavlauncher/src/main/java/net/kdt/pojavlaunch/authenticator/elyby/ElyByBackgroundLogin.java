@@ -52,11 +52,15 @@ public class ElyByBackgroundLogin {
     public void performLogin(@Nullable ProgressListener progressListener,
                              @Nullable DoneListener doneListener,
                              @Nullable ErrorListener errorListener) {
+        if (mAccountToRefresh != null) ElyByDiagnostics.beginAttempt("refresh_token");
+        ElyByDiagnostics.record("login_worker", "started");
         ProgressLayout.setProgress(ProgressLayout.AUTHENTICATE_ELYBY, 0);
         sExecutorService.execute(() -> {
             try {
                 notifyProgress(progressListener, 1);
+                ElyByDiagnostics.record("token_exchange", "started");
                 JSONObject token = exchangeToken();
+                ElyByDiagnostics.record("token_exchange", "succeeded");
                 notifyProgress(progressListener, 2);
 
                 String accessToken = token.getString("access_token");
@@ -71,12 +75,16 @@ public class ElyByBackgroundLogin {
                 if (expiresIn <= 0) {
                     throw new IOException("Ely.by returned an invalid token lifetime");
                 }
+                ElyByDiagnostics.record("token_response", "access_token_present=true; refresh_token_present=true; expires_in_valid=true");
 
+                ElyByDiagnostics.record("account_info", "request_started");
                 JSONObject accountInfo = requestAccountInfo(accessToken);
                 notifyProgress(progressListener, 3);
                 String username = accountInfo.getString("username");
                 String profileId = accountInfo.getString("uuid");
                 String accountKey = ElyByOAuthUtils.accountKey(profileId);
+                ElyByDiagnostics.record("account_info", "succeeded; username_present="
+                        + !username.isEmpty() + "; profile_id_present=" + !profileId.isEmpty());
 
                 MinecraftAccount account = mAccountToRefresh == null
                         ? MinecraftAccount.load(accountKey) : mAccountToRefresh;
@@ -92,14 +100,23 @@ public class ElyByBackgroundLogin {
                 account.expiresAt = System.currentTimeMillis() + expiresIn * 1000L;
                 account.updateElyBySkinFace();
                 notifyProgress(progressListener, 4);
+                ElyByDiagnostics.record("account_save", "started");
                 account.save();
+                ElyByDiagnostics.record("account_save", "succeeded");
                 notifyProgress(progressListener, 5);
 
                 if (doneListener != null) {
                     MinecraftAccount completedAccount = account;
-                    Tools.runOnUiThread(() -> doneListener.onLoginDone(completedAccount));
+                    ElyByDiagnostics.record("login_complete", "success_callback_scheduled");
+                    Tools.runOnUiThread(() -> {
+                        ElyByDiagnostics.record("login_complete", "success_callback_invoked");
+                        doneListener.onLoginDone(completedAccount);
+                    });
+                } else {
+                    ElyByDiagnostics.record("login_complete", "no_success_callback");
                 }
             } catch (Exception e) {
+                ElyByDiagnostics.record("failure", "exception_type=" + e.getClass().getSimpleName());
                 Log.e("ElyByLogin", "Ely.by authentication failed", e);
                 if (errorListener != null) {
                     Tools.runOnUiThread(() -> errorListener.onLoginError(e));
@@ -139,6 +156,7 @@ public class ElyByBackgroundLogin {
         connection.setRequestProperty("Authorization", "Bearer " + accessToken);
         try {
             int status = connection.getResponseCode();
+            ElyByDiagnostics.record("account_info_http", "status=" + status);
             String body = readBody(connection, status);
             if (status < 200 || status >= 300) {
                 throw responseError(status, body);
@@ -162,6 +180,7 @@ public class ElyByBackgroundLogin {
                 output.write(form.getBytes(StandardCharsets.UTF_8));
             }
             int status = connection.getResponseCode();
+            ElyByDiagnostics.record("token_http", "status=" + status);
             String body = readBody(connection, status);
             if (status < 200 || status >= 300) {
                 throw responseError(status, body);
@@ -187,6 +206,10 @@ public class ElyByBackgroundLogin {
         String message = "HTTP " + status;
         try {
             JSONObject response = new JSONObject(body);
+            String error = response.optString("error", "");
+            if (error.matches("[A-Za-z0-9._-]{1,80}")) {
+                ElyByDiagnostics.record("oauth_error", "type=" + error + "; status=" + status);
+            }
             message = response.optString("error_description", response.optString("error", message));
         } catch (JSONException ignored) {
             if (!body.isEmpty()) message += ": " + body;

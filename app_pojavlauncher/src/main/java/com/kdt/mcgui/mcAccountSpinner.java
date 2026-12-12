@@ -39,6 +39,7 @@ import net.kdt.pojavlaunch.authenticator.listener.ProgressListener;
 import net.kdt.pojavlaunch.authenticator.microsoft.PresentedException;
 import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin;
 import net.kdt.pojavlaunch.authenticator.elyby.ElyByBackgroundLogin;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByDiagnostics;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -96,6 +97,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     };
 
     private final DoneListener mDoneListener = account -> {
+        if (account.isElyBy()) {
+            ElyByDiagnostics.record("account_selector", "success_callback_received; current_item_count="
+                    + mAccountList.size());
+        }
         Toast.makeText(getContext(), R.string.main_login_done, Toast.LENGTH_SHORT).show();
 
         // Check if the account being added is not one that is already existing
@@ -104,6 +109,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         if (existingPosition > 0) {
             mSelectecAccount = account;
             reloadAccounts(false, existingPosition);
+            if (account.isElyBy()) {
+                ElyByDiagnostics.record("account_selector",
+                        "existing_account_selected; selected_position=" + existingPosition);
+            }
             return;
         }
 
@@ -111,6 +120,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         invalidate();
         mAccountList.add(account.getAccountKey());
         reloadAccounts(false, mAccountList.size() -1);
+        if (account.isElyBy()) {
+            ElyByDiagnostics.record("account_selector", "new_account_added; current_item_count="
+                    + mAccountList.size() + "; selected_position=" + (mAccountList.size() - 1));
+        }
     };
 
     private final ErrorListener mErrorListener = errorMessage -> {
@@ -140,6 +153,9 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     private final ExtraListener<String[]> mElyByLoginListener = (key, value) -> {
         if (ExtraCore.consumeValue(key) != value) return false;
+        ElyByDiagnostics.record("account_selector", "login_event_consumed; payload_valid="
+                + (value != null && value.length == 2 && value[0] != null && !value[0].isEmpty()
+                && value[1] != null && !value[1].isEmpty()));
         mLoginBarPaint.setColor(getThemeColor(net.kdt.pojavlaunch.R.attr.copperAccent));
         if (value == null || value.length != 2 || value[0] == null || value[0].isEmpty()
                 || value[1] == null || value[1].isEmpty()) {
@@ -222,6 +238,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         if (!mElyByLoginListenerRegistered) {
             ExtraCore.addExtraListener(ExtraConstants.ELYBY_LOGIN_TODO, mElyByLoginListener);
             mElyByLoginListenerRegistered = true;
+            ElyByDiagnostics.record("account_selector", "elyby_listener_attached");
         }
     }
 
