@@ -39,6 +39,7 @@ import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
+import net.kdt.pojavlaunch.fragments.ElyByLoginFragment;
 import net.kdt.pojavlaunch.fragments.SelectAuthFragment;
 import net.kdt.pojavlaunch.fragments.SettingsHostFragment;
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
@@ -424,6 +425,7 @@ public class LauncherActivity extends BaseActivity
         mProgressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
         mProgressLayout.observe(ProgressLayout.INSTALL_MODPACK);
         mProgressLayout.observe(ProgressLayout.AUTHENTICATE_MICROSOFT);
+        mProgressLayout.observe(ProgressLayout.AUTHENTICATE_ELYBY);
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
     }
 
@@ -463,6 +465,12 @@ public class LauncherActivity extends BaseActivity
     /** Custom implementation to feel more natural when a backstack isn't present */
     @Override
     public void onBackPressed() {
+        ElyByLoginFragment elyByFragment = (ElyByLoginFragment) getVisibleFragment(ElyByLoginFragment.TAG);
+        if (elyByFragment != null && elyByFragment.canGoBack()) {
+            elyByFragment.goBack();
+            return;
+        }
+
         MicrosoftLoginFragment fragment = (MicrosoftLoginFragment) getVisibleFragment(MicrosoftLoginFragment.TAG);
         if(fragment != null){
             if(fragment.canGoBack()){

@@ -101,6 +101,7 @@ public class AsyncAssetManager {
                 unpackComponent(ctx, "lwjgl3/3.3.3", false);
                 unpackComponent(ctx, "lwjgl3/3.4.1", false);
                 unpackComponent(ctx, "security", true);
+                unpackComponent(ctx, "authlib-injector", true);
                 unpackComponent(ctx, "arc_dns_injector", true);
                 unpackComponent(ctx, "MioLibPatcher", true);
                 unpackComponent(ctx, "forge_installer", true);
@@ -144,7 +145,7 @@ public class AsyncAssetManager {
         }
     }
 
-    private static void unpackComponent(Context ctx, String component, boolean privateDirectory) throws IOException {
+    public static void unpackComponent(Context ctx, String component, boolean privateDirectory) throws IOException {
         AssetManager am = ctx.getAssets();
         String rootDir = privateDirectory ? Tools.DIR_DATA : Tools.DIR_GAME_HOME;
 

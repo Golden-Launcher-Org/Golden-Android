@@ -337,6 +337,10 @@
     <string name="folder_fragment_select">Select folder</string>
     <string name="main_login_done">Login done</string>
     <string name="main_add_account">Add account</string>
+    <string name="elyby_account">Ely.by account</string>
+    <string name="elyby_client_id_missing_title">Ely.by login is not configured</string>
+    <string name="elyby_client_id_missing_message">Build Golden Launcher with your Ely.by desktop application client ID to enable sign-in.</string>
+    <string name="elyby_oauth_error">Ely.by sign-in failed: %1$s</string>
     <string name="tasks_ongoing">Tasks are in progress, please wait</string>
     <string name="no_saved_accounts">No saved accounts</string>
     <string name="mc_download_failed">Failed to download Minecraft! This could be due to bad network connection, incorrectly placed files, trying to download Minecraft from a Local account, etc..</string>

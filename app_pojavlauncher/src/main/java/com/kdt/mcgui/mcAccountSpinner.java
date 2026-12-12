@@ -38,6 +38,7 @@ import net.kdt.pojavlaunch.authenticator.listener.ErrorListener;
 import net.kdt.pojavlaunch.authenticator.listener.ProgressListener;
 import net.kdt.pojavlaunch.authenticator.microsoft.PresentedException;
 import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByBackgroundLogin;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -98,13 +99,16 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         // Check if the account being added is not one that is already existing
         // Like login twice on the same mc account...
-        for(String mcAccountName : mAccountList){
-            if(mcAccountName.equals(account.username)) return;
+        int existingPosition = mAccountList.indexOf(account.getAccountKey());
+        if (existingPosition > 0) {
+            mSelectecAccount = account;
+            reloadAccounts(false, existingPosition);
+            return;
         }
 
         mSelectecAccount = account;
         invalidate();
-        mAccountList.add(account.username);
+        mAccountList.add(account.getAccountKey());
         reloadAccounts(false, mAccountList.size() -1);
     };
 
@@ -129,6 +133,18 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     private final ExtraListener<Uri> mMicrosoftLoginListener = (key, value) -> {
         mLoginBarPaint.setColor(getThemeColor(net.kdt.pojavlaunch.R.attr.copperAccent));
         new MicrosoftBackgroundLogin(false, value.getQueryParameter("code")).performLogin(
+                mProgressListener, mDoneListener, mErrorListener);
+        return false;
+    };
+
+    private final ExtraListener<String[]> mElyByLoginListener = (key, value) -> {
+        mLoginBarPaint.setColor(getThemeColor(net.kdt.pojavlaunch.R.attr.copperAccent));
+        if (value == null || value.length != 2 || value[0] == null || value[0].isEmpty()
+                || value[1] == null || value[1].isEmpty()) {
+            mErrorListener.onLoginError(new IllegalArgumentException("Invalid Ely.by authorization response"));
+            return false;
+        }
+        new ElyByBackgroundLogin(value[0], value[1]).performLogin(
                 mProgressListener, mDoneListener, mErrorListener);
         return false;
     };
@@ -196,6 +212,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         ExtraCore.addExtraListener(ExtraConstants.MOJANG_LOGIN_TODO, mMojangLoginListener);
         ExtraCore.addExtraListener(ExtraConstants.MICROSOFT_LOGIN_TODO, mMicrosoftLoginListener);
+        ExtraCore.addExtraListener(ExtraConstants.ELYBY_LOGIN_TODO, mElyByLoginListener);
     }
 
 
@@ -329,6 +346,13 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         if(minecraftAccount.isLocal()) return;
 
         mLoginBarPaint.setColor(getThemeColor(net.kdt.pojavlaunch.R.attr.copperAccent));
+        if(minecraftAccount.isElyBy()){
+            if(System.currentTimeMillis() + 60_000L >= minecraftAccount.expiresAt){
+                new ElyByBackgroundLogin(minecraftAccount)
+                        .performLogin(mProgressListener, mDoneListener, mErrorListener);
+            }
+            return;
+        }
         if(minecraftAccount.isMicrosoft){
             if(System.currentTimeMillis() > minecraftAccount.expiresAt){
                 // Perform login only if needed
@@ -370,7 +394,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
             int spinnerPosition = selectedAccount == null
                     ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+                    : mAccountList.indexOf(selectedAccount.getAccountKey());
             setSelection(spinnerPosition, false);
         }
 
@@ -410,6 +434,19 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             super(context, resource, objects);
         }
 
+        @NonNull
+        @Override
+        public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            View view = super.getView(position, convertView, parent);
+            if (position > 0) {
+                String accountKey = super.getItem(position);
+                MinecraftAccount account = MinecraftAccount.load(accountKey);
+                ExtendedTextView textView = view.findViewById(R.id.account_item);
+                textView.setText(account == null ? accountKey : account.username);
+            }
+            return view;
+        }
+
         @Override
         public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
             if(convertView == null){
@@ -418,19 +455,21 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
             ExtendedTextView textview = convertView.findViewById(R.id.account_item);
             ImageView deleteButton = convertView.findViewById(R.id.delete_account_button);
-            textview.setText(super.getItem(position));
 
             // Handle the "Add account section"
             if(position == 0) {
+                textview.setText(super.getItem(position));
                 textview.setCompoundDrawables(ResourcesCompat.getDrawable(parent.getResources(), R.drawable.ic_add, null), null, null, null);
                 deleteButton.setVisibility(View.GONE);
             }
             else {
-                String username = super.getItem(position);
-                Drawable accountHead = mImageCache.get(username);
+                String accountKey = super.getItem(position);
+                MinecraftAccount account = MinecraftAccount.load(accountKey);
+                textview.setText(account == null ? accountKey : account.username);
+                Drawable accountHead = mImageCache.get(accountKey);
                 if (accountHead == null){
-                    accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(username));
-                    mImageCache.put(username, accountHead);
+                    accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(accountKey));
+                    mImageCache.put(accountKey, accountHead);
                 }
                 textview.setCompoundDrawables(accountHead, null, null, null);
 

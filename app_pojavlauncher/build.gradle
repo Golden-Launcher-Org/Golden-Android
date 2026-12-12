@@ -77,6 +77,10 @@ android {
 
     compileSdk = 37
 
+    buildFeatures {
+        buildConfig = true
+    }
+
 
     signingConfigs {
         customDebug {
@@ -106,6 +110,10 @@ android {
         versionCode 10000000
         versionName getVersionName()
         multiDexEnabled true //important
+        def elybyClientId = providers.gradleProperty('elybyClientId')
+                .orElse(providers.environmentVariable('ELYBY_CLIENT_ID'))
+                .getOrElse('golden-launcher')
+        buildConfigField 'String', 'ELYBY_CLIENT_ID', groovy.json.JsonOutput.toJson(elybyClientId)
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
             ndkBuild {

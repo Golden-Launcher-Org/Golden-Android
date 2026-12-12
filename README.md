@@ -60,7 +60,9 @@ If you need more control over the build process, follow these steps:
 
 2. **LWJGL:** The build instructions for the custom LWJGL are available in the [LWJGL repository](https://github.com/AngelAuraMC/lwjgl3).
 
-3. **Language List:** Because languages are auto-added by Crowdin, you need to run the language list generator before building. In the project directory, run:
+3. **Ely.by OAuth:** The default public Desktop application client ID is `golden-launcher`; it uses PKCE and the callback `http://127.0.0.1:43210/callback`. For a separate app, register a Desktop application at [the application page](https://account.ely.by/dev/applications/new) and override the ID with the Gradle property `elybyClientId` (for example, `-PelybyClientId=<client-id>`) or environment variable `ELYBY_CLIENT_ID`. No client secret is required or embedded in the launcher.
+
+4. **Language List:** Because languages are auto-added by Crowdin, you need to run the language list generator before building. In the project directory, run:
    * Linux/macOS:
      ```bash
      chmod +x scripts/languagelist_updater.sh
@@ -71,15 +73,16 @@ If you need more control over the build process, follow these steps:
      scripts\languagelist_updater.bat
      ```
 
-4. **Build GLFW stub:** `./gradlew :jre_lwjgl3glfw:build`
+5. **Build GLFW stub:** `./gradlew :jre_lwjgl3glfw:build`
 
-5. **Build the launcher:** `./gradlew :app_pojavlauncher:assembleDebug` (Replace `gradlew` with `gradlew.bat` on Windows).
+6. **Build the launcher:** `./gradlew :app_pojavlauncher:assembleDebug` (Replace `gradlew` with `gradlew.bat` on Windows).
 
 ## Features
 
 ✨ **Gold-Themed UI** - A sleek, customized gold aesthetic throughout the launcher
 📱 **Landscape Support** - Full landscape layout support for tablets and rotated devices
 🎮 **Full Version Support** - Play from ancient versions to the latest snapshots
+🔐 **Ely.by Accounts** - PKCE sign-in, token refresh, and skins via Authlib Injector
 🔧 **Modding Ready** - Forge and Fabric support built-in
 📦 **Resource & Shader Packs** - Integrated pack managers and downloaders
 🌍 **Multi-Language** - Community translations via Crowdin
@@ -115,6 +118,8 @@ Golden is licensed under [GNU LGPLv3](https://github.com/Golden-Launcher-Org/Gol
 
 **Core Dependencies:**
 * [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher/): [LGPL-3.0 license](https://github.com/MojoLauncher/MojoLauncher/blob/main/LICENSE)
+  * Ely.by sign-in, token refresh, and skin handling are adapted from its [Ely.by authenticator](https://github.com/MojoLauncher/MojoLauncher/blob/a75d89545f2ef9e79f4e410734477ab21565c9fc/app_mojo/src/main/java/git/artdeell/mojo/authenticator/impl/ElyByBackgroundLogin.java).
+* [Authlib Injector](https://github.com/yushijinhun/authlib-injector) 1.2.8 (upstream commit `5437f5b465ee3f5be1a0e5e1ae3c50978114f6fb`): AGPL-3.0 with the Authlib Injector exception; the included notice is [here](app_pojavlauncher/src/main/assets/licenses/AUTHLIB-INJECTOR-AGPLv3-WITH-EXCEPTION.txt).
 * [FCL-team](https://github.com/FCL-Team/FoldCraftLauncher/): [GPL-3.0 license](https://github.com/FCL-Team/FoldCraftLauncher/blob/main/LICENSE)
 * [GL4ES](https://github.com/AngelAuraMC/gl4es): [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE)
 * [Krypton Wrapper](https://github.com/BZLZHH/NG-GL4ES): [MIT License](https://github.com/BZLZHH/NG-GL4ES/blob/main/LICENSE)
