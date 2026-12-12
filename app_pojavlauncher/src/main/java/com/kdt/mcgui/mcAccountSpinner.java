@@ -492,6 +492,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                 Drawable accountHead = mImageCache.get(accountKey);
                 if (accountHead == null){
                     accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(accountKey));
+                    if (account != null && account.isElyBy()) {
+                        int iconSize = parent.getResources().getDimensionPixelSize(R.dimen._30sdp);
+                        accountHead.setBounds(0, 0, iconSize, iconSize);
+                    }
                     mImageCache.put(accountKey, accountHead);
                 }
                 textview.setCompoundDrawables(accountHead, null, null, null);
