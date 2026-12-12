@@ -138,6 +138,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     };
 
     private final ExtraListener<String[]> mElyByLoginListener = (key, value) -> {
+        if (ExtraCore.consumeValue(key) != value) return false;
         mLoginBarPaint.setColor(getThemeColor(net.kdt.pojavlaunch.R.attr.copperAccent));
         if (value == null || value.length != 2 || value[0] == null || value[0].isEmpty()
                 || value[1] == null || value[1].isEmpty()) {
