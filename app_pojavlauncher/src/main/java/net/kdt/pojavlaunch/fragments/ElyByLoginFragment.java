@@ -34,6 +34,7 @@ public class ElyByLoginFragment extends Fragment {
     private String mState;
     private String mVerifier;
     private boolean mBlankClient;
+    private boolean mCallbackHandled;
 
     @Nullable
     @Override
@@ -106,6 +107,8 @@ public class ElyByLoginFragment extends Fragment {
                 || !"/callback".equals(uri.getPath())) {
             return false;
         }
+        if (mCallbackHandled) return true;
+        mCallbackHandled = true;
 
         String returnedState = uri.getQueryParameter("state");
         if (TextUtils.isEmpty(mState) || TextUtils.isEmpty(returnedState)
