@@ -1,6 +1,6 @@
 <h1 align="center">Golden Launcher</h1>
 
-<img src="https://github.com/Golden-Launcher-Org/Golden-Android/blob/main/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Golden Launcher logo">
+<img src="https://github.com/Golden-Launcher-Org/Golden-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Golden Launcher logo">
 
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/m/Golden-Launcher-Org/Golden-Android)
 ![GitHub Downloads](https://img.shields.io/github/downloads/Golden-Launcher-Org/Golden-Android/total)
