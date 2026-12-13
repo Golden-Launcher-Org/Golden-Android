@@ -225,6 +225,7 @@
     <string name="share_log_mclogs_uploading">Uploading log to mclo.gs…</string>
     <string name="share_log_mclogs_copied">mclo.gs link copied to clipboard</string>
     <string name="share_log_mclogs_error">Failed to upload log to mclo.gs</string>
+    <string name="elyby_share_diagnostics">Share Ely.by diagnostics</string>
     <string name="main_install_jar_file">Execute a .jar</string>
     <string name="main_play">Play</string>
     <string name="autoram_info_msg">Memory set to %d MB</string>
@@ -337,6 +338,12 @@
     <string name="folder_fragment_select">Select folder</string>
     <string name="main_login_done">Login done</string>
     <string name="main_add_account">Add account</string>
+    <string name="elyby_account">Ely.by account</string>
+    <string name="elyby_account_badge" translatable="false">E</string>
+    <string name="elyby_account_indicator">Ely.by account</string>
+    <string name="elyby_client_id_missing_title">Ely.by login is not configured</string>
+    <string name="elyby_client_id_missing_message">Build Golden Launcher with your Ely.by desktop application client ID to enable sign-in.</string>
+    <string name="elyby_oauth_error">Ely.by sign-in failed: %1$s</string>
     <string name="tasks_ongoing">Tasks are in progress, please wait</string>
     <string name="no_saved_accounts">No saved accounts</string>
     <string name="mc_download_failed">Failed to download Minecraft! This could be due to bad network connection, incorrectly placed files, trying to download Minecraft from a Local account, etc..</string>
@@ -588,7 +595,7 @@
     <string name="mg_renderer_summary_computeShaderext">May help with shaderpack glitches. Disable if not needed, can cause crashes.</string>
   <string name="mg_renderer_title_multidrawCompute">Use Compute Multidraw Emulation</string>
 <string name="mg_renderer_summary_multidrawCompute">Uses compute shaders for multidraw emulation</string>
-    <string name="app_short_name" translatable="false">Golden Launcher</string>
+    <string name="app_short_name" translatable="false">Golden</string>
     <string name="demo_versions_supported">Only Vanilla 1.3.1 and above are supported on demo accounts</string>
     <string name="demo_unsupported">Demo Profile not supported</string>
     <string name="change_account">Please change accounts to use this function</string>

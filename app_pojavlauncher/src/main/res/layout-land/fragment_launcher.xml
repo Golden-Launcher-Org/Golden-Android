@@ -5,22 +5,23 @@
     android:id="@+id/fragment_menu_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/bgMainDrawable">
+    android:background="@color/background_app">
 
-    <!-- Guideline: left sidebar = 33%, right pane = 67% -->
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/pane_guideline"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.33" />
+        app:layout_constraintGuide_percent="0.32" />
 
-    <!-- ══════════════ LEFT SIDEBAR — full height, no bottom bar under it ══════════════ -->
     <ScrollView
         android:id="@+id/left_sidebar"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@color/background_overlay"
+        android:clipToPadding="false"
         android:fillViewport="true"
+        android:overScrollMode="never"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -29,101 +30,185 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
-            <View
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_1sdp"
-                android:background="?attr/colorDivider" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp">
 
-            <!-- QUICK ACTIONS -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="GOLDEN"
+                    android:textColor="@color/minebutton_color"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.13" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="JAVA EDITION  •  ANDROID"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.11" />
+
+                <View
+                    android:layout_width="32dp"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@color/minebutton_color" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="7dp"
                 android:text="@string/mcl_section_quick_actions"
                 android:textAllCaps="true"
-                android:textSize="@dimen/_11ssp"
-                android:textColor="?attr/colorTextSecondary"
-                android:letterSpacing="0.08"
-                android:paddingHorizontal="@dimen/padding_heavy"
-                android:paddingTop="@dimen/padding_large"
-                android:paddingBottom="@dimen/padding_medium" />
+                android:textColor="@color/minebutton_color"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/mod_store_button"
-                style="@style/LauncherMenuButton.Universal"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_add"
-                android:text="@string/mcl_button_mod_store" />
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_launcher_section"
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp"
+                android:paddingVertical="3dp">
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/custom_control_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_gamepad"
-                android:text="@string/mcl_option_customcontrol" />
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/mod_store_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:drawableStart="@drawable/ic_add"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/mcl_button_mod_store"
+                    android:textSize="12sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_1sdp"
-                android:background="?attr/colorDivider"
-                android:layout_marginTop="@dimen/padding_medium" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@color/divider" />
 
-            <!-- INSTANCE TOOLS -->
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/custom_control_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:drawableStart="@drawable/ic_px_gamepad"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/mcl_option_customcontrol"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="7dp"
                 android:text="@string/mcl_section_instance_tools"
                 android:textAllCaps="true"
-                android:textSize="@dimen/_11ssp"
-                android:textColor="?attr/colorTextSecondary"
-                android:letterSpacing="0.08"
-                android:paddingHorizontal="@dimen/padding_heavy"
-                android:paddingTop="@dimen/padding_large"
-                android:paddingBottom="@dimen/padding_medium" />
+                android:textColor="@color/minebutton_color"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/open_files_button"
-                style="@style/LauncherMenuButton.Universal"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_folder_managed"
-                android:text="@string/mcl_button_manage_mods" />
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_launcher_section"
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp"
+                android:paddingVertical="3dp">
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/open_directory_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_folder"
-                android:text="@string/mcl_button_open_directory" />
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/open_files_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:drawableStart="@drawable/ic_folder_managed"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/mcl_button_manage_mods"
+                    android:textSize="12sp" />
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/install_jar_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_java_run"
-                android:text="@string/main_install_jar_file" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@color/divider" />
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/share_logs_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_sharelog"
-                android:text="@string/main_share_logs" />
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/open_directory_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:drawableStart="@drawable/ic_px_folder"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/mcl_button_open_directory"
+                    android:textSize="12sp" />
 
-            <!-- Hidden: kept for back-compat -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@color/divider" />
+
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/install_jar_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:drawableStart="@drawable/ic_px_java_run"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/main_install_jar_file"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="@color/divider" />
+
+                <com.kdt.mcgui.LauncherMenuButton
+                    android:id="@+id/share_logs_button"
+                    style="@style/LauncherMenuButton.Universal"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:drawableStart="@drawable/ic_px_sharelog"
+                    android:drawableTint="@color/minebutton_color"
+                    android:text="@string/main_share_logs"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/settings_menu_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_sharp_settings_24"
                 android:text="@string/mcl_button_settings"
                 android:visibility="gone" />
 
-            <!-- Stubs so portrait code still finds these IDs without crashing -->
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/news_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_menu_news"
                 android:text="@string/mcl_tab_wiki"
                 android:visibility="gone" />
@@ -132,49 +217,42 @@
                 android:id="@+id/discord_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:drawableStart="@drawable/ic_discord"
                 android:text="@string/mcl_button_discord"
                 android:visibility="gone" />
-
         </LinearLayout>
     </ScrollView>
 
-    <!-- ══════════════ LEFT PANE CONTAINER — hosts swapped-in fragments  ══════════════
-         (e.g. ContentPickerFragment for Browse/Manage Content, in place of the sidebar).
-         GONE by default; MainMenuFragment toggles this vs. left_sidebar's visibility. -->
     <FrameLayout
         android:id="@+id/left_pane_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@color/background_overlay"
         android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/pane_divider" />
 
-    <!-- Thin vertical divider -->
     <View
         android:id="@+id/pane_divider"
-        android:layout_width="@dimen/padding_tiny"
+        android:layout_width="1dp"
         android:layout_height="0dp"
-        android:background="?attr/colorDivider"
+        android:background="@color/divider"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@id/pane_guideline"
         app:layout_constraintEnd_toStartOf="@id/pane_guideline" />
 
-    <!-- ══════════════ RIGHT CONTENT PANE ══════════════ -->
-    <!-- Rounded corners via background shape + clipToOutline -->
-    <!-- RIGHT PANE — bottom constrained to top of bottom_bar.
-         When bottom_bar is GONE it collapses to 0 height at parent bottom,
-         so right pane automatically fills the full height. No anchor needed. -->
     <FrameLayout
         android:id="@+id/right_pane_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="6dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="6dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/bg_right_pane"
         android:clipToOutline="true"
         app:layout_constraintTop_toTopOf="parent"
@@ -182,19 +260,23 @@
         app:layout_constraintStart_toEndOf="@id/pane_divider"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- ══════════════ BOTTOM BAR — single container, GONE hides all + collapses space ══════════════ -->
     <LinearLayout
         android:id="@+id/bottom_bar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/_48sdp"
-        android:orientation="horizontal"
+        android:layout_height="56dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_bottom_bar"
+        android:elevation="6dp"
         android:gravity="center_vertical"
-        android:background="?attr/colorBgBottomBar"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/pane_divider"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Invisible background stub so MainMenuFragment.mBottomBarBg still resolves -->
         <View
             android:id="@+id/_background_display_view"
             android:layout_width="0dp"
@@ -206,9 +288,9 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:paddingStart="8dp"
             android:background="@android:color/transparent"
             android:drawableEnd="@drawable/spinner_arrow"
+            android:paddingStart="8dp"
             app:drawableEndPadding="@dimen/_1sdp"
             app:drawableEndSize="@dimen/_12sdp"
             app:drawableStartIntegerScaling="true"
@@ -216,20 +298,22 @@
 
         <ImageButton
             android:id="@+id/edit_profile_button"
-            android:layout_width="@dimen/_40sdp"
+            android:layout_width="48dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="@dimen/_8sdp"
-            android:background="?android:attr/selectableItemBackground"
-            android:src="@drawable/ic_px_edit" />
+            android:layout_marginEnd="8dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mcl_button_settings"
+            android:src="@drawable/ic_px_edit"
+            android:tint="@color/minebutton_color" />
 
         <com.kdt.mcgui.MineButton
             android:id="@+id/play_button"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="2dp"
+            android:minWidth="116dp"
             android:text="@string/main_play"
             android:textAllCaps="true" />
-
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

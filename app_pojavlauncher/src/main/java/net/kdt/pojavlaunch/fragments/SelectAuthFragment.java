@@ -12,6 +12,8 @@ import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.BuildConfig;
+import androidx.appcompat.app.AlertDialog;
 
 public class SelectAuthFragment extends Fragment {
     public static final String TAG = "AUTH_SELECT_FRAGMENT";
@@ -23,9 +25,21 @@ public class SelectAuthFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Button mMicrosoftButton = view.findViewById(R.id.button_microsoft_authentication);
+        Button mElyByButton = view.findViewById(R.id.button_elyby_authentication);
         Button mLocalButton = view.findViewById(R.id.button_local_authentication);
 
         mMicrosoftButton.setOnClickListener(v -> navigateTo(MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null));
+        mElyByButton.setOnClickListener(v -> {
+            if (BuildConfig.ELYBY_CLIENT_ID.trim().isEmpty()) {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.elyby_client_id_missing_title)
+                        .setMessage(R.string.elyby_client_id_missing_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return;
+            }
+            navigateTo(ElyByLoginFragment.class, ElyByLoginFragment.TAG, null);
+        });
         mLocalButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity(),
                 () -> navigateTo(LocalLoginFragment.class, LocalLoginFragment.TAG, null)));
     }

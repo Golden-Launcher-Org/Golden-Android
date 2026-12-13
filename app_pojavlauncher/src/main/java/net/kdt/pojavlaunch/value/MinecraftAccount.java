@@ -2,12 +2,17 @@ package net.kdt.pojavlaunch.value;
 
 
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.util.Log;
 
 import net.kdt.pojavlaunch.*;
 import net.kdt.pojavlaunch.utils.FileUtils;
 
 import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import com.google.gson.*;
 import android.graphics.Bitmap;
 import android.util.Base64;
@@ -26,7 +31,10 @@ public class MinecraftAccount {
     public String username = "Steve";
     public String selectedVersion = "1.7.10";
     public boolean isMicrosoft = false;
+    public String authType;
+    public String accountKey;
     public String msaRefreshToken = "0";
+    public String elyByRefreshToken = "0";
     public String xuid;
     public long expiresAt;
     public String skinFaceBase64;
@@ -34,9 +42,9 @@ public class MinecraftAccount {
     
     void updateSkinFace(String uuid) {
         try {
-            File skinFile = getSkinFaceFile(username);
+            File skinFile = getSkinFaceFile(getAccountKey());
             Tools.downloadFile("https://mc-heads.net/head/" + uuid + "/100", skinFile.getAbsolutePath());
-            
+            mFaceCache = null;
             Log.i("SkinLoader", "Update skin face success");
         } catch (IOException e) {
             // Skin refresh limit, no internet connection, etc...
@@ -56,6 +64,58 @@ public class MinecraftAccount {
     public void updateSkinFace() {
         updateSkinFace(profileId);
     }
+
+    public boolean isElyBy() {
+        return "elyby".equals(authType);
+    }
+
+    public String getAccountKey() {
+        return accountKey == null || accountKey.isEmpty() ? username : accountKey;
+    }
+
+    public void updateElyBySkinFace() {
+        HttpURLConnection connection = null;
+        try {
+            String encodedUsername = URLEncoder.encode(username, StandardCharsets.UTF_8.name());
+            connection = (HttpURLConnection) new URL(
+                    "http://skinsystem.ely.by/skins/" + encodedUsername + ".png").openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Skin server returned HTTP " + connection.getResponseCode());
+            }
+
+            Bitmap skin = BitmapFactory.decodeStream(connection.getInputStream());
+            if (skin == null || skin.getWidth() < 64 || skin.getHeight() < 32) {
+                throw new IOException("Skin image has invalid dimensions");
+            }
+            int scale = skin.getWidth() / 64;
+            if (scale < 1 || skin.getWidth() % 64 != 0 || skin.getHeight() < 32 * scale) {
+                throw new IOException("Skin image has unsupported dimensions");
+            }
+
+            Bitmap face = Bitmap.createBitmap(skin, 8 * scale, 8 * scale, 8 * scale, 8 * scale);
+            if (skin.getHeight() >= 64 * scale) {
+                Bitmap hat = Bitmap.createBitmap(skin, 40 * scale, 8 * scale, 8 * scale, 8 * scale);
+                new Canvas(face).drawBitmap(hat, 0, 0, null);
+                hat.recycle();
+            }
+
+            File skinFile = getSkinFaceFile(getAccountKey());
+            try (FileOutputStream output = new FileOutputStream(skinFile)) {
+                if (!face.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                    throw new IOException("Unable to encode skin face");
+                }
+            }
+            mFaceCache = null;
+            face.recycle();
+            skin.recycle();
+        } catch (IOException e) {
+            Log.w("SkinLoader", "Could not update Ely.by skin face", e);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
     
     public String save(String outPath) throws IOException {
         Tools.write(outPath, Tools.GLOBAL_GSON.toJson(this));
@@ -63,7 +123,8 @@ public class MinecraftAccount {
     }
     
     public String save() throws IOException {
-        return save(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json");
+        if (accountKey == null || accountKey.isEmpty()) accountKey = username;
+        return save(Tools.DIR_ACCOUNT_NEW + "/" + accountKey + ".json");
     }
     
     public static MinecraftAccount parse(String content) throws JsonSyntaxException {
@@ -92,6 +153,12 @@ public class MinecraftAccount {
             if (acc.msaRefreshToken == null) {
                 acc.msaRefreshToken = "0";
             }
+            if (acc.elyByRefreshToken == null) {
+                acc.elyByRefreshToken = "0";
+            }
+            if (acc.accountKey == null || acc.accountKey.isEmpty()) {
+                acc.accountKey = name;
+            }
             return acc;
         } catch(NullPointerException | IOException | JsonSyntaxException e) {
             Log.e(MinecraftAccount.class.getName(), "Caught an exception while loading the profile",e);
@@ -102,7 +169,7 @@ public class MinecraftAccount {
     public Bitmap getSkinFace(){
         if(isLocal()) return null;
 
-        File skinFaceFile = getSkinFaceFile(username);
+        File skinFaceFile = getSkinFaceFile(getAccountKey());
         if (!skinFaceFile.exists()) {
             // Legacy version, storing the head inside the json as base 64
             if(skinFaceBase64 == null) return null;

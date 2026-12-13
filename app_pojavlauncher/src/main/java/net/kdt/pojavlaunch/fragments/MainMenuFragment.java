@@ -225,6 +225,11 @@ public class MainMenuFragment extends Fragment {
         getChildFragmentManager()
                 .beginTransaction()
                 .setReorderingAllowed(true)
+            .setCustomAnimations(
+                    R.anim.fragment_fade_in,
+                    R.anim.fragment_fade_out,
+                    R.anim.fragment_fade_in,
+                    R.anim.fragment_fade_out)
                 .replace(R.id.left_pane_container, ContentPickerFragment.class, pickerArgs, ContentPickerFragment.TAG)
                 .replace(R.id.right_pane_container, defaultFragmentClass, defaultArgs, defaultTag)
                 .addToBackStack(ContentPickerFragment.TAG)
@@ -346,6 +351,11 @@ public class MainMenuFragment extends Fragment {
             getChildFragmentManager()
                     .beginTransaction()
                     .setReorderingAllowed(true)
+                    .setCustomAnimations(
+                            R.anim.fragment_fade_in,
+                            R.anim.fragment_fade_out,
+                            R.anim.fragment_fade_in,
+                            R.anim.fragment_fade_out)
                     .replace(R.id.right_pane_container, fragmentClass, args, tag)
                     .addToBackStack(tag)
                     .commit();
@@ -427,6 +437,34 @@ public class MainMenuFragment extends Fragment {
         mPlayButton        = mPlayBtn;
         mEditProfileButton = mEditProfileBtn;
         mBottomBar         = view.findViewById(R.id.bottom_bar);
+
+        // Subtle, non-blocking entrance motion for the two-pane launcher surfaces.
+        if (isTwoPane()) {
+            mLeftSidebar.setAlpha(0f);
+            mLeftSidebar.setTranslationX(-18f);
+            mRightPane.setAlpha(0f);
+            mRightPane.setTranslationX(18f);
+            mBottomBar.setAlpha(0f);
+            mBottomBar.setTranslationY(12f);
+
+            mLeftSidebar.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(260)
+                    .start();
+            mRightPane.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setStartDelay(60)
+                    .setDuration(300)
+                    .start();
+            mBottomBar.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(120)
+                    .setDuration(220)
+                    .start();
+        }
 
         // Load home fragment into right pane.
         // Check by fragment presence, not savedInstanceState, so rotation works correctly.

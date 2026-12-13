@@ -23,4 +23,13 @@
         android:drawableStart="@android:drawable/ic_menu_share"
         android:text="@string/main_share_logs" />
 
+    <View style="@style/ThickDivider" />
+
+    <com.kdt.mcgui.LauncherMenuButton
+        android:id="@+id/share_elyby_diagnostics_button"
+        style="@style/LauncherMenuButton.Universal"
+        android:layout_width="match_parent"
+        android:drawableStart="@android:drawable/ic_menu_info_details"
+        android:text="@string/elyby_share_diagnostics" />
+
 </LinearLayout>
