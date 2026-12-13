@@ -142,4 +142,5 @@ Golden is licensed under [GNU LGPLv3](https://github.com/Golden-Launcher-Org/Gol
 **Thanks to:**
 * [MCHeads](https://mc-heads.net) for Minecraft avatars
 * [Modrinth](https://api.modrinth.com/), [CurseForge](https://docs.curseforge.com/rest-api/) and [McLo.gs](https://api.mclo.gs) for free APIs
+* [Github Copilot](https://github.com) for letting us use it for free.
 * The Minecraft Android launcher community for continued support and feedback
